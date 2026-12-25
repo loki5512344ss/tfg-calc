@@ -1,0 +1,60 @@
+import "fonts/Monocraft.ttc";
+import { AlloyPage, AlloyState, FormEntry, PartRow } from "alloy.slint";
+import { ForgePage, ForgeState, PlanEntry, RuleEntry } from "forge.slint";
+import { Theme } from "theme.slint";
+import { Pressable } from "widgets.slint";
+
+export { AlloyState, FormEntry, ForgeState, PartRow, PlanEntry, RuleEntry }
+
+component Tab inherits Pressable {
+    in property <string> text;
+    in property <bool> active;
+    label: root.text;
+    width: caption.preferred-width + 40px;
+    background: root.active ? Theme.bg : self.hovered ? Theme.hover : transparent;
+    caption := Text {
+        text: root.text;
+        color: root.active ? Theme.text : Theme.muted;
+        font-size: Theme.body;
+    }
+    if root.active: Rectangle {
+        y: 0;
+        height: 4px;
+        background: Theme.accent;
+    }
+}
+
+export component MainWindow inherits Window {
+    in-out property <int> page;
+    title: "TFG: сплавы и ковка";
+    icon: @image-url("icons/hit_medium.png");
+    preferred-width: 1080px;
+    preferred-height: 760px;
+    min-width: 980px;
+    min-height: 740px;
+    background: Theme.bg;
+    default-font-family: "Monocraft";
+    default-font-size: Theme.body;
+
+    VerticalLayout {
+        Rectangle {
+            height: 48px;
+            background: Theme.raised;
+            HorizontalLayout {
+                alignment: start;
+                Tab {
+                    text: "Сплавы";
+                    active: root.page == 0;
+                    clicked => { root.page = 0; }
+                }
+                Tab {
+                    text: "Ковка";
+                    active: root.page == 1;
+                    clicked => { root.page = 1; }
+                }
+            }
+        }
+        if root.page == 0: AlloyPage { vertical-stretch: 1; }
+        if root.page == 1: ForgePage { vertical-stretch: 1; }
+    }
+}

@@ -1,0 +1,31 @@
+[package]
+name = "tfg-calc"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "GPL-3.0-only"
+repository = "https://github.com/loki5512344ss/tfg-calc"
+description = "Alloy and anvil calculator for TerraFirmaGreg Modern"
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-18"] }
+thiserror = "2"
+toml = "0.9"
+
+[build-dependencies]
+slint-build = "1.19"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+
+[profile.release]
+lto = "thin"
+
+# The solver is too slow without optimization.
+[profile.dev]
+opt-level = 1

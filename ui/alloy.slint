@@ -1,0 +1,306 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Btn, NumberField, Pressable, Select, SideList } from "widgets.slint";
+
+export struct FormEntry {
+    name: string,
+    amount: int,
+    enabled: bool,
+    count: int,
+}
+
+export struct PartRow {
+    name: string,
+    color: color,
+    sources: [string],
+    source: int,
+    forms: [FormEntry],
+    amount: int,
+    share: float,
+    min: int,
+    max: int,
+    // Share set by hand, -1 when the program picks it.
+    pinned: int,
+}
+
+export global AlloyState {
+    in property <[string]> alloys;
+    in property <[color]> alloy-colors;
+    in property <int> current;
+    in property <string> title;
+    in property <int> need;
+    in property <[PartRow]> parts;
+    in property <string> total;
+    in property <string> verdict;
+    in property <bool> valid;
+    callback choose(int);
+    callback set-need(int);
+    callback set-source(int, int);
+    callback toggle-form(int, int);
+    callback set-share(int, int);
+}
+
+// 0–100 % with the allowed range marked. A press or drag pins the share.
+component ShareSlider inherits Rectangle {
+    in property <PartRow> part;
+    in property <int> index;
+    height: 24px;
+    accessible-role: slider;
+    accessible-label: root.part.name + ": процент";
+    accessible-value: round(root.part.share);
+    accessible-value-minimum: root.part.min;
+    accessible-value-maximum: root.part.max;
+    forward-focus: scope;
+
+    function pin(share: float) {
+        AlloyState.set-share(root.index, clamp(round(share), root.part.min, root.part.max));
+    }
+
+    scope := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow) {
+                root.pin((root.part.pinned < 0 ? root.part.share : root.part.pinned) - 1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow) {
+                root.pin((root.part.pinned < 0 ? root.part.share : root.part.pinned) + 1);
+                return accept;
+            }
+            reject
+        }
+    }
+    Rectangle {
+        height: 8px;
+        background: Theme.bg;
+        Rectangle {
+            x: parent.width * root.part.min / 100;
+            width: parent.width * (root.part.max - root.part.min) / 100;
+            background: Theme.ok.with-alpha(0.5);
+        }
+    }
+    Rectangle {
+        x: clamp(parent.width * root.part.share / 100 - 4px, 0px, parent.width - 8px);
+        width: 8px;
+        height: 20px;
+        background: root.part.pinned < 0 ? Theme.text : Theme.accent;
+    }
+    if scope.has-focus: Rectangle {
+        border-width: 2px;
+        border-color: Theme.accent;
+    }
+    touch := TouchArea {
+        mouse-cursor: ew-resize;
+        function drag() {
+            // Skip repeated values: every change recalculates the mix.
+            if (clamp(round(self.mouse-x / self.width * 100), root.part.min, root.part.max) != root.part.pinned) {
+                root.pin(self.mouse-x / self.width * 100);
+            }
+        }
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                scope.focus();
+                self.drag();
+            }
+        }
+        moved => { self.drag(); }
+    }
+}
+
+// A piece size: click to say whether you have it, the big number is how many to throw in.
+component FormTile inherits Pressable {
+    in property <FormEntry> form;
+    label: root.form.name + ", " + root.form.amount + " мБ";
+    width: 158px;
+    height: 64px;
+    background: self.hovered ? Theme.hover : root.form.enabled ? Theme.raised : transparent;
+    border-width: 1px;
+    border-color: root.form.enabled ? transparent : Theme.line;
+    VerticalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        alignment: center;
+        spacing: 4px;
+        HorizontalLayout {
+            Text {
+                horizontal-stretch: 1;
+                text: root.form.enabled ? (root.form.count > 0 ? root.form.count + " шт" : "0") : "нет";
+                color: root.form.count > 0 ? Theme.accent : Theme.muted;
+                font-size: root.form.count > 0 ? 20px : Theme.body;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.form.amount + " мБ";
+                color: Theme.muted;
+                font-size: Theme.small;
+                vertical-alignment: center;
+            }
+        }
+        Text {
+            text: root.form.name;
+            color: root.form.enabled ? Theme.text : Theme.muted;
+            font-size: Theme.small;
+            overflow: elide;
+        }
+    }
+}
+
+component PartCard inherits Rectangle {
+    in property <PartRow> part;
+    in property <int> index;
+    property <int> columns: max(1, floor((self.width - 28px + 6px) / 164px));
+    background: Theme.panel;
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 10px;
+            height: Theme.control;
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 16px;
+                    height: 16px;
+                    background: root.part.color;
+                }
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: root.part.name;
+                color: Theme.text;
+                font-size: Theme.body;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            Text {
+                text: root.part.amount + " мБ · " + round(root.part.share * 10) / 10 + "%";
+                color: Theme.text;
+                font-size: Theme.body;
+                vertical-alignment: center;
+            }
+            if root.part.sources.length > 1: Select {
+                width: 230px;
+                label: root.part.name + ": откуда";
+                model: root.part.sources;
+                current: root.part.source;
+                chosen(i) => { AlloyState.set-source(root.index, i); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            ShareSlider {
+                horizontal-stretch: 1;
+                part: root.part;
+                index: root.index;
+            }
+            Text {
+                text: root.part.min + "–" + root.part.max + "%";
+                color: Theme.muted;
+                font-size: Theme.small;
+                vertical-alignment: center;
+            }
+            // Always in place, so that the slider keeps its width during a drag.
+            Btn {
+                enabled: root.part.pinned >= 0;
+                height: 24px;
+                text: "Авто";
+                label: root.part.name + ": процент на авто";
+                clicked => { AlloyState.set-share(root.index, -1); }
+            }
+        }
+        Rectangle {
+            height: ceil(root.part.forms.length / root.columns) * 70px - 6px;
+            for form[i] in root.part.forms: FormTile {
+                x: Math.mod(i, root.columns) * 164px;
+                y: floor(i / root.columns) * 70px;
+                form: form;
+                clicked => { AlloyState.toggle-form(root.index, i); }
+            }
+        }
+    }
+}
+
+export component AlloyPage inherits HorizontalLayout {
+    SideList {
+        width: 270px;
+        background: Theme.panel.darker(0.15);
+        names: AlloyState.alloys;
+        colors: AlloyState.alloy-colors;
+        current: AlloyState.current;
+        chosen(i) => { AlloyState.choose(i); }
+    }
+    VerticalLayout {
+        padding: 20px;
+        spacing: 14px;
+        Text {
+            text: AlloyState.title;
+            color: Theme.text;
+            font-size: Theme.title;
+            overflow: elide;
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Text {
+                text: "Нужно, мБ";
+                color: Theme.muted;
+                font-size: Theme.body;
+                vertical-alignment: center;
+            }
+            NumberField {
+                horizontal-stretch: 0;
+                label: "Нужно, мБ";
+                minimum: 1;
+                maximum: 4608;
+                step: 144;
+                value: AlloyState.need;
+                edited(value) => { AlloyState.set-need(value); }
+            }
+            Btn {
+                text: "1 слиток";
+                horizontal-stretch: 0;
+                clicked => { AlloyState.set-need(144); }
+            }
+            Btn {
+                text: "Сосуд";
+                horizontal-stretch: 0;
+                clicked => { AlloyState.set-need(3024); }
+            }
+            Btn {
+                text: "Тигель";
+                horizontal-stretch: 0;
+                clicked => { AlloyState.set-need(4608); }
+            }
+            Rectangle { }
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            content-width: self.visible-width;
+            content-height: cards.preferred-height;
+            cards := VerticalLayout {
+                x: 0;
+                // Leaves room for the scroll bar.
+                width: parent.width - 14px;
+                alignment: start;
+                spacing: 8px;
+                for part[i] in AlloyState.parts: PartCard {
+                    part: part;
+                    index: i;
+                }
+            }
+        }
+        VerticalLayout {
+            spacing: 6px;
+            Text {
+                text: AlloyState.total;
+                color: AlloyState.valid ? Theme.ok : Theme.bad;
+                font-size: Theme.title;
+            }
+            Text {
+                text: AlloyState.verdict;
+                color: Theme.text;
+                font-size: Theme.small;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

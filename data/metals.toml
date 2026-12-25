@@ -1,0 +1,205 @@
+# Ore purity comes from kubejs/startup_scripts/tfg/materials/material_modification.tfc.js.
+# purity is the percent of metal left after melting an ore; small marks ores with a surface pebble.
+
+[[metal]]
+id = "copper"
+name = "Медь"
+color = "#cd9081"
+ores = [
+    { name = "Самородная медь", purity = 100, small = true },
+    { name = "Малахит", purity = 90, small = true },
+    { name = "Тетраэдрит", purity = 90, small = true },
+    { name = "Борнит", purity = 90, small = false },
+    { name = "Халькозин", purity = 95, small = false },
+    { name = "Халькопирит", purity = 85, small = false },
+]
+
+[[metal]]
+id = "bronze"
+name = "Бронза"
+color = "#caa281"
+
+[[metal]]
+id = "bismuth_bronze"
+name = "Висмутовая бронза"
+color = "#7fa08c"
+
+[[metal]]
+id = "black_bronze"
+name = "Чёрная бронза"
+color = "#825e82"
+
+[[metal]]
+id = "steel"
+name = "Сталь"
+color = "#829296"
+
+[[metal]]
+id = "black_steel"
+name = "Чёрная сталь"
+color = "#505050"
+
+[[metal]]
+id = "tin"
+name = "Олово"
+color = "#d7e0ea"
+ores = [
+    { name = "Касситерит", purity = 100, small = true },
+    { name = "Касситеритовый песок", purity = 80, small = false },
+]
+
+[[metal]]
+id = "zinc"
+name = "Цинк"
+color = "#eaecec"
+ores = [
+    { name = "Сфалерит", purity = 90, small = true },
+]
+
+[[metal]]
+id = "bismuth"
+name = "Висмут"
+color = "#8fa8a3"
+ores = [
+    { name = "Висмутинит", purity = 100, small = true },
+]
+
+[[metal]]
+id = "gold"
+name = "Золото"
+color = "#d9bd5a"
+ores = [
+    { name = "Самородное золото", purity = 100, small = true },
+]
+
+[[metal]]
+id = "silver"
+name = "Серебро"
+color = "#e4d9d9"
+ores = [
+    { name = "Самородное серебро", purity = 100, small = true },
+]
+
+[[metal]]
+id = "nickel"
+name = "Никель"
+color = "#b5b5a4"
+ores = [
+    { name = "Гарниерит", purity = 100, small = true },
+    { name = "Пентландит", purity = 85, small = false },
+]
+
+[[metal]]
+id = "brass"
+name = "Латунь"
+color = "#e8cd8b"
+
+[[metal]]
+id = "rose_gold"
+name = "Розовое золото"
+color = "#f0b79c"
+
+[[metal]]
+id = "sterling_silver"
+name = "Стерлинговое серебро"
+color = "#f2e4da"
+
+[[metal]]
+id = "lead"
+name = "Свинец"
+color = "#7d7d9c"
+ores = [
+    { name = "Свинцовая руда", purity = 100, small = false },
+    { name = "Галенит", purity = 85, small = false },
+]
+
+[[metal]]
+id = "red_alloy"
+name = "Красный сплав"
+color = "#a8483c"
+
+[[metal]]
+id = "tin_alloy"
+name = "Оловянный сплав"
+color = "#b8c4c4"
+
+[[metal]]
+id = "invar"
+name = "Инвар"
+color = "#b4b478"
+
+[[metal]]
+id = "potin"
+name = "Потин"
+color = "#b39060"
+
+[[metal]]
+id = "cobalt"
+name = "Кобальт"
+color = "#5078c8"
+ores = [
+    { name = "Кобальтовая руда", purity = 100, small = false },
+    { name = "Кобальтит", purity = 85, small = false },
+]
+
+[[metal]]
+id = "cobalt_brass"
+name = "Кобальтовая латунь"
+color = "#b4b4a0"
+
+[[metal]]
+id = "electrum"
+name = "Электрум"
+color = "#d8cb82"
+
+[[metal]]
+id = "cupronickel"
+name = "Мельхиор"
+color = "#e0a070"
+
+[[metal]]
+id = "weak_steel"
+name = "Слабая сталь"
+color = "#646b74"
+
+[[metal]]
+id = "weak_red_steel"
+name = "Слабая красная сталь"
+color = "#b75d5d"
+
+[[metal]]
+id = "weak_blue_steel"
+name = "Слабая синяя сталь"
+color = "#6a81bf"
+
+[[metal]]
+id = "cast_iron"
+name = "Чугун"
+color = "#6b5a53"
+ores = [
+    { name = "Гематит", purity = 90, small = true },
+    { name = "Лимонит", purity = 90, small = true },
+    { name = "Магнетит", purity = 90, small = true },
+    { name = "Пирит", purity = 90, small = false },
+    { name = "Гётит", purity = 90, small = false },
+    { name = "Ванадиевый магнетит", purity = 80, small = false },
+]
+
+[[metal]]
+id = "redstone"
+name = "Красная пыль"
+color = "#a53b38"
+ores = [
+    { name = "Редстоуновая руда", purity = 100, small = false },
+]
+
+[[metal]]
+id = "aluminium_silicate"
+name = "Силикат алюминия"
+color = "#c8c0b0"
+ores = [
+    { name = "Кианит", purity = 95, small = false },
+    { name = "Слюда", purity = 40, small = false },
+    { name = "Сподумен", purity = 30, small = false },
+    { name = "Поллуцит", purity = 25, small = false },
+]

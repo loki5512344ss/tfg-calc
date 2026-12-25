@@ -1,0 +1,100 @@
+import { Theme } from "theme.slint";
+
+// The work bar with the same marks as the in-game ruler. Drag it to set the target.
+export component Ruler inherits Rectangle {
+    in property <int> target;
+    in property <int> position;
+    callback moved(int);
+    // The handle must fit at both ends.
+    property <length> margin: 12px;
+    property <length> unit: (self.width - 2 * root.margin) / 150;
+    height: 96px;
+    accessible-role: slider;
+    accessible-label: "Цель";
+    accessible-value: root.target;
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 150;
+    forward-focus: scope;
+
+    scope := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow) {
+                root.moved(root.target - 1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow) {
+                root.moved(root.target + 1);
+                return accept;
+            }
+            reject
+        }
+    }
+    for mark in 16: tick := Rectangle {
+        property <int> value: mark * 10;
+        property <bool> major: Math.mod(self.value, 20) == 0;
+        x: root.margin + self.value * root.unit;
+        y: self.major ? 20px : 26px;
+        width: 1px;
+        height: 34px - self.y;
+        background: Theme.muted;
+        if tick.major: Text {
+            x: -self.width / 2;
+            y: -20px;
+            text: tick.value;
+            color: Theme.muted;
+            font-size: Theme.small;
+        }
+    }
+    Rectangle {
+        x: root.margin;
+        y: 34px;
+        width: 150 * root.unit;
+        height: 32px;
+        background: Theme.panel;
+        Rectangle {
+            x: 0;
+            width: root.position * root.unit;
+            background: Theme.ok.with-alpha(0.35);
+        }
+    }
+    Rectangle {
+        x: root.margin + root.position * root.unit - 2px;
+        y: 34px;
+        width: 4px;
+        height: 32px;
+        background: Theme.ok;
+    }
+    Rectangle {
+        x: root.margin + root.target * root.unit - 1px;
+        y: 28px;
+        width: 2px;
+        height: 44px;
+        background: Theme.accent;
+    }
+    Rectangle {
+        x: root.margin + root.target * root.unit - self.width / 2;
+        y: 70px;
+        width: 24px;
+        height: 22px;
+        background: Theme.accent;
+        border-width: scope.has-focus ? 3px : 0px;
+        border-color: Theme.text;
+    }
+    TouchArea {
+        mouse-cursor: ew-resize;
+        function drag() {
+            // Skip repeated values: every change searches for a new plan.
+            if (clamp(round((self.mouse-x - root.margin) / root.unit), 0, 150) != root.target) {
+                root.moved(round((self.mouse-x - root.margin) / root.unit));
+            }
+        }
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                scope.focus();
+                self.drag();
+            }
+        }
+        moved => { self.drag(); }
+    }
+}

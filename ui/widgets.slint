@@ -1,0 +1,326 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+// Shared behavior of everything clickable: pointer, Tab focus, Enter and Space.
+export component Pressable inherits Rectangle {
+    in property <bool> enabled: true;
+    in property <string> label;
+    out property <bool> hovered: touch.has-hover && root.enabled;
+    callback clicked;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: scope;
+
+    scope := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    @children
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+
+    if scope.has-focus: Rectangle {
+        border-width: 2px;
+        border-color: Theme.accent;
+    }
+}
+
+export component Btn inherits Pressable {
+    in property <string> text;
+    label: root.text;
+    height: Theme.control;
+    min-width: caption.preferred-width + 24px;
+    background: root.hovered ? Theme.hover : Theme.raised;
+    opacity: root.enabled ? 1 : 0.45;
+    caption := Text {
+        text: root.text;
+        color: Theme.text;
+        font-size: Theme.body;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// A whole number with minus and plus buttons. `edited` fires on every accepted change.
+export component NumberField inherits HorizontalLayout {
+    in property <int> value;
+    in property <int> minimum: 0;
+    in property <int> maximum: 9999;
+    in property <int> step: 1;
+    in property <string> label;
+    callback edited(int);
+    height: Theme.control;
+    spacing: 2px;
+
+    function commit(next: int) {
+        root.edited(clamp(next, root.minimum, root.maximum));
+        input.text = root.value;
+    }
+
+    changed value => { input.text = root.value; }
+
+    Btn {
+        text: "−";
+        label: root.label + ": меньше";
+        width: Theme.control;
+        enabled: root.value > root.minimum;
+        clicked => { root.commit(root.value - root.step); }
+    }
+    Rectangle {
+        width: 62px;
+        background: Theme.bg;
+        border-width: input.has-focus ? 2px : 1px;
+        border-color: input.has-focus ? Theme.accent : Theme.line;
+        input := TextInput {
+            width: parent.width - 8px;
+            text: root.value;
+            input-type: number;
+            single-line: true;
+            color: Theme.text;
+            font-size: Theme.body;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            selection-background-color: Theme.accent;
+            selection-foreground-color: Theme.on-accent;
+            accessible-label: root.label;
+            accepted => { root.commit(self.text.to-float()); }
+            changed has-focus => {
+                if (self.has-focus) {
+                    self.select-all();
+                } else if (self.text != root.value) {
+                    root.commit(self.text.to-float());
+                }
+            }
+        }
+    }
+    Btn {
+        text: "+";
+        label: root.label + ": больше";
+        width: Theme.control;
+        enabled: root.value < root.maximum;
+        clicked => { root.commit(root.value + root.step); }
+    }
+}
+
+// Drop-down list. The arrow keys change the choice without opening it.
+export component Select inherits Rectangle {
+    in property <[string]> model;
+    in property <int> current;
+    in property <string> label;
+    callback chosen(int);
+    property <length> row-height: 30px;
+    height: Theme.control;
+    min-width: 120px;
+    background: touch.has-hover ? Theme.hover : Theme.raised;
+    accessible-role: combobox;
+    accessible-label: root.label;
+    accessible-value: root.model[root.current];
+    accessible-action-default => { popup.show(); }
+    forward-focus: scope;
+
+    scope := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow && root.current + 1 < root.model.length) {
+                root.chosen(root.current + 1);
+                return accept;
+            }
+            if (event.text == Key.UpArrow && root.current > 0) {
+                root.chosen(root.current - 1);
+                return accept;
+            }
+            if (event.text == Key.Return || event.text == " ") {
+                popup.show();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        Text {
+            horizontal-stretch: 1;
+            text: root.model[root.current];
+            color: Theme.text;
+            font-size: Theme.body;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        VerticalLayout {
+            alignment: center;
+            Path {
+                width: 10px;
+                height: 6px;
+                viewbox-width: 10;
+                viewbox-height: 6;
+                commands: "M0 0 L5 6 L10 0 Z";
+                fill: Theme.muted;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { popup.show(); }
+    }
+
+    if scope.has-focus: Rectangle {
+        border-width: 2px;
+        border-color: Theme.accent;
+    }
+
+    popup := PopupWindow {
+        y: root.height + 2px;
+        width: root.width;
+        height: min(root.model.length, 9) * root.row-height + 2px;
+        Rectangle {
+            background: Theme.panel;
+            border-width: 1px;
+            border-color: Theme.line;
+            ScrollView {
+                x: 1px;
+                y: 1px;
+                width: parent.width - 2px;
+                height: parent.height - 2px;
+                content-width: self.visible-width;
+                content-height: root.model.length * root.row-height;
+                for name[i] in root.model: Rectangle {
+                    y: i * root.row-height;
+                    height: root.row-height;
+                    background: option.has-hover ? Theme.hover : i == root.current ? Theme.raised : transparent;
+                    Text {
+                        x: 9px;
+                        width: parent.width - 18px;
+                        height: 100%;
+                        text: name;
+                        color: i == root.current ? Theme.accent : Theme.text;
+                        font-size: Theme.body;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    option := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            if (i != root.current) {
+                                root.chosen(i);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component SearchField inherits Rectangle {
+    in property <string> placeholder;
+    callback edited(string);
+    callback accepted;
+    height: Theme.control;
+    background: Theme.bg;
+    border-width: input.has-focus ? 2px : 1px;
+    border-color: input.has-focus ? Theme.accent : Theme.line;
+    function clear() {
+        input.text = "";
+        root.edited("");
+    }
+    if input.text == "": Text {
+        x: 10px;
+        text: root.placeholder;
+        color: Theme.muted;
+        font-size: Theme.body;
+    }
+    input := TextInput {
+        x: 10px;
+        width: parent.width - 20px - Theme.control;
+        height: 100%;
+        single-line: true;
+        color: Theme.text;
+        font-size: Theme.body;
+        vertical-alignment: center;
+        selection-background-color: Theme.accent;
+        selection-foreground-color: Theme.on-accent;
+        accessible-label: root.placeholder;
+        edited => { root.edited(self.text); }
+        accepted => { root.accepted(); }
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.clear();
+                return accept;
+            }
+            reject
+        }
+    }
+    if input.text != "": Btn {
+        x: parent.width - self.width - 2px;
+        width: Theme.control - 4px;
+        height: Theme.control - 4px;
+        text: "×";
+        label: "Очистить поиск";
+        clicked => { root.clear(); }
+    }
+}
+
+// The left column of a page.
+export component SideList inherits Rectangle {
+    in property <[string]> names;
+    // Empty for a list without swatches.
+    in property <[color]> colors;
+    in property <int> current;
+    callback chosen(int);
+    property <length> row-height: 34px;
+    ScrollView {
+        content-width: self.visible-width;
+        content-height: root.names.length * root.row-height;
+        for name[i] in root.names: Pressable {
+            y: i * root.row-height;
+            height: root.row-height;
+            label: name;
+            background: i == root.current ? Theme.raised : self.hovered ? Theme.hover.with-alpha(0.5) : transparent;
+            clicked => { root.chosen(i); }
+            Rectangle {
+                x: 0;
+                width: 4px;
+                background: i == root.current ? Theme.accent : transparent;
+            }
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                spacing: 10px;
+                if i < root.colors.length: VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 12px;
+                        height: 12px;
+                        background: root.colors[i];
+                    }
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: name;
+                    color: Theme.text;
+                    font-size: Theme.body;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+}

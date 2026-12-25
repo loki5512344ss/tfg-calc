@@ -1,0 +1,66 @@
+# Shares are whole percents, both ends inclusive.
+# Sources: tfc:alloy recipes of the core jar, overridden by kubejs/server_scripts/tfc/recipes.metals.js.
+
+[[alloy]]
+metal = "bronze"
+parts = [{ metal = "copper", min = 70, max = 80 }, { metal = "tin", min = 20, max = 30 }]
+
+[[alloy]]
+metal = "bismuth_bronze"
+parts = [{ metal = "copper", min = 50, max = 65 }, { metal = "zinc", min = 20, max = 30 }, { metal = "bismuth", min = 10, max = 20 }]
+
+[[alloy]]
+metal = "black_bronze"
+parts = [{ metal = "copper", min = 50, max = 70 }, { metal = "silver", min = 10, max = 25 }, { metal = "gold", min = 10, max = 25 }]
+
+[[alloy]]
+metal = "brass"
+parts = [{ metal = "copper", min = 70, max = 80 }, { metal = "zinc", min = 20, max = 30 }]
+
+[[alloy]]
+metal = "rose_gold"
+parts = [{ metal = "gold", min = 70, max = 85 }, { metal = "copper", min = 15, max = 30 }]
+
+[[alloy]]
+metal = "sterling_silver"
+parts = [{ metal = "silver", min = 60, max = 80 }, { metal = "copper", min = 20, max = 40 }]
+
+[[alloy]]
+metal = "weak_steel"
+parts = [{ metal = "steel", min = 50, max = 70 }, { metal = "nickel", min = 15, max = 25 }, { metal = "black_bronze", min = 15, max = 25 }]
+
+[[alloy]]
+metal = "weak_red_steel"
+parts = [{ metal = "black_steel", min = 50, max = 55 }, { metal = "steel", min = 20, max = 25 }, { metal = "brass", min = 10, max = 15 }, { metal = "rose_gold", min = 10, max = 15 }]
+
+[[alloy]]
+metal = "weak_blue_steel"
+parts = [{ metal = "black_steel", min = 50, max = 55 }, { metal = "steel", min = 20, max = 25 }, { metal = "bismuth_bronze", min = 10, max = 15 }, { metal = "sterling_silver", min = 10, max = 15 }]
+
+[[alloy]]
+metal = "red_alloy"
+parts = [{ metal = "redstone", min = 75, max = 85 }, { metal = "copper", min = 15, max = 25 }]
+
+[[alloy]]
+metal = "tin_alloy"
+parts = [{ metal = "tin", min = 45, max = 55 }, { metal = "cast_iron", min = 45, max = 55 }]
+
+[[alloy]]
+metal = "invar"
+parts = [{ metal = "cast_iron", min = 60, max = 70 }, { metal = "nickel", min = 30, max = 40 }]
+
+[[alloy]]
+metal = "potin"
+parts = [{ metal = "copper", min = 63, max = 69 }, { metal = "tin", min = 19, max = 25 }, { metal = "lead", min = 8, max = 14 }]
+
+[[alloy]]
+metal = "cobalt_brass"
+parts = [{ metal = "brass", min = 74, max = 81 }, { metal = "cobalt", min = 8, max = 14 }, { metal = "aluminium_silicate", min = 8, max = 14 }]
+
+[[alloy]]
+metal = "electrum"
+parts = [{ metal = "silver", min = 45, max = 55 }, { metal = "gold", min = 45, max = 55 }]
+
+[[alloy]]
+metal = "cupronickel"
+parts = [{ metal = "copper", min = 45, max = 55 }, { metal = "nickel", min = 45, max = 55 }]

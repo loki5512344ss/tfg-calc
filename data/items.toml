@@ -1,0 +1,302 @@
+# Anvil recipes: the rules are the game's own names in lower case.
+# Sources: kubejs/server_scripts of the modpack and tfc:anvil recipes of the mods.
+
+[[item]]
+name = "Кирка"
+input = "слиток"
+rules = ["punch_last", "bend_not_last", "draw_not_last"]
+
+[[item]]
+name = "Топор"
+input = "слиток"
+rules = ["punch_last", "hit_second_last", "upset_third_last"]
+
+[[item]]
+name = "Лопата"
+input = "слиток"
+rules = ["punch_last", "hit_not_last"]
+
+[[item]]
+name = "Мотыга"
+input = "слиток"
+rules = ["punch_last", "hit_not_last", "bend_not_last"]
+
+[[item]]
+name = "Молот"
+input = "слиток"
+rules = ["punch_last", "shrink_not_last"]
+
+[[item]]
+name = "Пила"
+input = "слиток"
+rules = ["hit_last", "hit_second_last"]
+
+[[item]]
+name = "Нож"
+input = "слиток"
+rules = ["punch_last", "bend_not_last", "draw_not_last"]
+
+[[item]]
+name = "Коса"
+input = "слиток"
+rules = ["punch_last", "bend_not_last", "draw_not_last"]
+
+[[item]]
+name = "Меч"
+input = "двойной слиток"
+rules = ["punch_last", "bend_not_last", "draw_not_last"]
+
+[[item]]
+name = "Напильник"
+input = "слиток"
+rules = ["upset_last", "bend_not_last", "punch_not_last"]
+
+[[item]]
+name = "Отвёртка"
+input = "слиток"
+rules = ["draw_last", "hit_second_last", "hit_third_last"]
+
+[[item]]
+name = "Гаечный ключ"
+input = "двойной слиток"
+rules = ["draw_last", "hit_second_last", "hit_third_last"]
+
+[[item]]
+name = "Кусачки"
+input = "двойной слиток"
+rules = ["draw_last", "hit_second_last", "hit_third_last"]
+
+[[item]]
+name = "Шахтёрский молот"
+input = "двойной слиток"
+rules = ["punch_last", "shrink_not_last"]
+
+[[item]]
+name = "Большая лопата"
+input = "двойной слиток"
+rules = ["punch_last", "hit_not_last"]
+
+[[item]]
+name = "Нож мясника"
+input = "слиток"
+rules = ["punch_last", "bend_not_last", "bend_not_last"]
+
+[[item]]
+name = "Бензопила"
+input = "двойной слиток"
+rules = ["punch_last", "punch_second_last", "draw_third_last"]
+
+[[item]]
+name = "Диск пилы"
+input = "двойная пластина"
+rules = ["bend_last", "hit_second_last", "draw_third_last"]
+
+[[item]]
+name = "Бур"
+input = "блок"
+rules = ["draw_last", "punch_not_last", "bend_not_last"]
+
+[[item]]
+name = "Зубило"
+input = "слиток"
+rules = ["hit_last", "hit_not_last", "draw_not_last"]
+
+[[item]]
+name = "Кирка геолога"
+input = "слиток"
+rules = ["punch_last", "draw_not_last", "bend_not_last"]
+
+[[item]]
+name = "Дротик"
+input = "слиток"
+rules = ["hit_last", "hit_second_last", "draw_third_last"]
+
+[[item]]
+name = "Булава"
+input = "двойной слиток"
+rules = ["hit_last", "shrink_not_last", "bend_not_last"]
+
+[[item]]
+name = "Тяпка"
+input = "слиток"
+rules = ["punch_last", "punch_not_last", "bend_not_last"]
+
+[[item]]
+name = "Скребок"
+input = "двойной слиток"
+rules = ["hit_last", "draw_not_last", "draw_second_last"]
+
+[[item]]
+name = "Рыболовный крючок"
+input = "слиток"
+rules = ["bend_any", "hit_any", "draw_not_last"]
+
+[[item]]
+name = "Фурма"
+input = "двойная пластина"
+rules = ["bend_last", "bend_second_last"]
+
+[[item]]
+name = "Щит"
+input = "двойная пластина"
+rules = ["upset_last", "bend_second_last", "bend_third_last"]
+
+[[item]]
+name = "Шлем (заготовка)"
+input = "двойная пластина"
+rules = ["hit_last", "bend_second_last", "bend_third_last"]
+
+[[item]]
+name = "Нагрудник (заготовка)"
+input = "двойная пластина"
+rules = ["hit_last", "hit_second_last", "upset_third_last"]
+
+[[item]]
+name = "Поножи (заготовка)"
+input = "двойная пластина"
+rules = ["bend_any", "draw_any", "hit_any"]
+
+[[item]]
+name = "Ботинки (заготовка)"
+input = "пластина"
+rules = ["bend_last", "bend_second_last", "shrink_third_last"]
+
+[[item]]
+name = "Пластина"
+input = "двойной слиток"
+rules = ["hit_last", "hit_second_last", "hit_third_last"]
+
+[[item]]
+name = "Стержень ×2"
+input = "слиток"
+rules = ["draw_last"]
+
+[[item]]
+name = "Болт ×8"
+input = "слиток"
+rules = ["punch_last", "draw_second_last", "draw_third_last"]
+
+[[item]]
+name = "Винт ×8"
+input = "слиток"
+rules = ["punch_last", "punch_second_last", "shrink_third_last"]
+
+[[item]]
+name = "Кольцо ×4"
+input = "слиток"
+rules = ["hit_last", "hit_second_last", "hit_third_last"]
+
+[[item]]
+name = "Фольга ×4"
+input = "слиток"
+rules = ["hit_last", "hit_second_last", "hit_third_last"]
+
+[[item]]
+name = "Фольга ×4 из пластины"
+input = "пластина"
+rules = ["hit_last"]
+
+[[item]]
+name = "Самородок ×9"
+input = "слиток"
+rules = ["punch_last", "hit_second_last", "punch_third_last"]
+
+[[item]]
+name = "Малая шестерня"
+input = "слиток"
+rules = ["hit_last", "shrink_second_last", "draw_third_last"]
+
+[[item]]
+name = "Пружина"
+input = "длинный стержень"
+rules = ["hit_last", "bend_second_last", "bend_third_last"]
+
+[[item]]
+name = "Малая пружина"
+input = "стержень"
+rules = ["hit_last", "bend_second_last", "bend_third_last"]
+
+[[item]]
+name = "Решётка ×4"
+input = "слиток"
+rules = ["upset_last", "punch_second_last", "punch_third_last"]
+
+[[item]]
+name = "Люк"
+input = "пластина"
+rules = ["bend_last", "draw_second_last", "draw_third_last"]
+
+[[item]]
+name = "Цепь ×16"
+input = "слиток"
+rules = ["hit_last", "hit_second_last", "draw_third_last"]
+
+[[item]]
+name = "Лампа (заготовка)"
+input = "слиток"
+rules = ["bend_last", "bend_second_last", "draw_third_last"]
+
+[[item]]
+name = "Кран для дерева"
+input = "слиток"
+rules = ["hit_last", "upset_second_last", "upset_third_last"]
+
+[[item]]
+name = "Очищенная крица"
+input = "сырая крица"
+rules = ["hit_last", "hit_second_last", "hit_third_last"]
+
+[[item]]
+name = "Слиток из крицы"
+input = "очищенная крица"
+rules = ["hit_last", "hit_second_last", "hit_third_last"]
+
+[[item]]
+name = "Железная дверь"
+input = "двойная пластина"
+rules = ["hit_last", "draw_not_last", "punch_not_last"]
+
+[[item]]
+name = "Гриль"
+input = "двойная пластина"
+rules = ["punch_last", "draw_any", "punch_not_last"]
+
+[[item]]
+name = "Утка (корабль)"
+input = "двойной слиток"
+rules = ["bend_last", "bend_second_last", "bend_third_last"]
+
+[[item]]
+name = "Якорь"
+input = "двойная пластина"
+rules = ["hit_last", "punch_second_last", "bend_third_last"]
+
+[[item]]
+name = "Слиток стали"
+input = "высокоуглеродная сталь"
+rules = ["hit_last", "hit_second_last", "hit_third_last"]
+
+[[item]]
+name = "Стальная опора"
+input = "двойной слиток"
+rules = ["upset_last", "shrink_any"]
+
+[[item]]
+name = "Ведро"
+input = "пластина"
+rules = ["bend_last", "bend_second_last", "bend_third_last"]
+
+[[item]]
+name = "Стеклодувная трубка"
+input = "стержень"
+rules = ["draw_last", "draw_second_last", "hit_third_last"]
+
+[[item]]
+name = "Латунные механизмы ×2"
+input = "слиток"
+rules = ["punch_last", "hit_second_last", "punch_third_last"]
+
+[[item]]
+name = "Крышка для банки ×16"
+input = "слиток"
+rules = ["hit_last", "hit_second_last", "punch_third_last"]

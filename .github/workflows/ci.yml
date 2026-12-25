@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - run: nix develop -c cargo fmt --check
+      - run: nix develop -c cargo clippy --all-targets --locked -- -D warnings
+      - run: nix build -L .#default
+
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - run: nix build -L .#windows
+      - run: cp result/bin/tfg-calc.exe .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tfg-calc-windows
+          path: tfg-calc.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: tfg-calc-windows
+      - run: zip -r tfg-calc-windows.zip tfg-calc.exe LICENSE NOTICE.md licenses
+      - run: gh release create "$GITHUB_REF_NAME" tfg-calc.exe tfg-calc-windows.zip --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

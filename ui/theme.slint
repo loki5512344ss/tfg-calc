@@ -1,0 +1,36 @@
+// Colors of a forge at night: soot, brick and one ember accent.
+// The action colors are muted versions of the Perfected Anvil Helper resource pack.
+export global Theme {
+    out property <color> bg: #171311;
+    out property <color> panel: #211b18;
+    out property <color> raised: #302823;
+    out property <color> hover: #3e342d;
+    out property <color> line: #4a3f37;
+    out property <color> text: #f1e8dd;
+    out property <color> muted: #b9aa9b;
+    out property <color> accent: #dd9550;
+    out property <color> on-accent: #1d1108;
+    out property <color> ok: #9dbb82;
+    out property <color> bad: #e08c7c;
+
+    out property <length> small: 13px;
+    out property <length> body: 15px;
+    out property <length> title: 22px;
+    out property <length> control: 34px;
+}
+
+export global Actions {
+    out property <[string]> names: ["Лёгкий", "Средний", "Сильный", "Вытянуть", "Пробить", "Согнуть", "Осадить", "Сжать"];
+    out property <[string]> deltas: ["−3", "−6", "−9", "−15", "+2", "+7", "+13", "+16"];
+    out property <[color]> colors: [#7fb0ad, #6288a6, #5d6b9c, #84709e, #86a872, #c2b06c, #b5805f, #a95f58];
+    out property <[image]> icons: [
+        @image-url("icons/hit_light.png"),
+        @image-url("icons/hit_medium.png"),
+        @image-url("icons/hit_hard.png"),
+        @image-url("icons/draw.png"),
+        @image-url("icons/punch.png"),
+        @image-url("icons/bend.png"),
+        @image-url("icons/upset.png"),
+        @image-url("icons/shrink.png"),
+    ];
+}

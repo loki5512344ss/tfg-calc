@@ -1,0 +1,321 @@
+import { Actions, Theme } from "theme.slint";
+import { Ruler } from "ruler.slint";
+import { Btn, NumberField, Pressable, SearchField, Select, SideList } from "widgets.slint";
+
+export struct PlanEntry {
+    action: int,
+    count: int,
+    // One of the final three steps, whose order the recipe checks.
+    final: bool,
+}
+
+export struct RuleEntry {
+    // 0 means the slot is not used.
+    kind: int,
+    order: int,
+    met: bool,
+}
+
+export global ForgeState {
+    in property <[string]> items;
+    // A row of `items`, or -1.
+    in property <int> item;
+    // The rules are entered by hand.
+    in property <bool> custom;
+    in property <string> title;
+    in property <string> input;
+    in property <[string]> kinds;
+    in property <[string]> orders;
+    in property <[RuleEntry]> rules;
+    in property <int> target;
+    in property <int> position;
+    in property <[PlanEntry]> plan;
+    in property <string> status;
+    in property <bool> failed;
+    in property <bool> can-undo;
+    in property <[bool]> allowed;
+    callback search(string);
+    callback choose-custom();
+    callback choose-item(int);
+    callback set-rule(int, int, int);
+    callback clear-rules();
+    callback set-target(int);
+    callback set-position(int);
+    callback press(int);
+    callback undo();
+    callback reset();
+}
+
+component ActionIcon inherits Rectangle {
+    in property <int> action;
+    width: 44px;
+    height: 44px;
+    background: Actions.colors[root.action];
+    Image {
+        width: 32px;
+        height: 32px;
+        source: Actions.icons[root.action];
+        image-rendering: pixelated;
+    }
+}
+
+component PlanStep inherits Pressable {
+    in property <PlanEntry> entry;
+    in property <bool> next;
+    label: Actions.names[root.entry.action];
+    enabled: root.next;
+    width: 84px;
+    height: 96px;
+    background: root.next ? (self.hovered ? Theme.hover : Theme.raised) : Theme.panel;
+    clicked => { ForgeState.press(root.entry.action); }
+    if root.next: Rectangle {
+        y: 0;
+        height: 4px;
+        background: Theme.accent;
+    }
+    ActionIcon {
+        y: 14px;
+        action: root.entry.action;
+    }
+    Text {
+        y: 66px;
+        text: root.entry.count > 1 ? Actions.deltas[root.entry.action] + " ×" + root.entry.count : Actions.deltas[root.entry.action];
+        color: Theme.text;
+        font-size: Theme.body;
+    }
+}
+
+component ActionButton inherits Pressable {
+    in property <int> action;
+    in property <bool> suggested;
+    label: Actions.names[root.action];
+    height: 60px;
+    opacity: root.enabled ? 1 : 0.4;
+    background: self.hovered ? Theme.hover : Theme.raised;
+    border-width: root.suggested ? 2px : 0px;
+    border-color: Theme.accent;
+    clicked => { ForgeState.press(root.action); }
+    HorizontalLayout {
+        padding: 8px;
+        spacing: 10px;
+        ActionIcon { action: root.action; }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: Actions.deltas[root.action];
+                color: Theme.text;
+                font-size: Theme.body;
+            }
+            Text {
+                text: Actions.names[root.action];
+                color: Theme.muted;
+                font-size: Theme.small;
+                overflow: elide;
+            }
+        }
+    }
+}
+
+component Caption inherits Text {
+    color: Theme.muted;
+    font-size: Theme.body;
+    vertical-alignment: center;
+}
+
+// Always above the item list.
+component CustomRecipe inherits Pressable {
+    label: "Свой рецепт";
+    height: 56px;
+    background: self.hovered ? Theme.hover : Theme.raised;
+    clicked => { ForgeState.choose-custom(); }
+    Rectangle {
+        x: 0;
+        width: 4px;
+        background: ForgeState.custom ? Theme.accent : Theme.line;
+    }
+    VerticalLayout {
+        padding-left: 14px;
+        alignment: center;
+        spacing: 3px;
+        Text {
+            text: "Свой рецепт";
+            color: ForgeState.custom ? Theme.accent : Theme.text;
+            font-size: Theme.body;
+        }
+        Text {
+            text: "Три последних удара вручную";
+            color: Theme.muted;
+            font-size: Theme.small;
+        }
+    }
+}
+
+component RuleSlot inherits Rectangle {
+    in property <RuleEntry> rule;
+    in property <int> index;
+    // Waits for the player to choose a hit.
+    property <bool> empty: ForgeState.custom && root.rule.kind == 0;
+    horizontal-stretch: 1;
+    preferred-width: 0;
+    height: 2 * Theme.control + 18px;
+    background: Theme.panel;
+    border-width: root.empty || (root.rule.kind > 0 && root.rule.met) ? 2px : 0px;
+    border-color: root.empty ? Theme.accent : Theme.ok;
+    VerticalLayout {
+        padding: 6px;
+        alignment: start;
+        spacing: 6px;
+        Select {
+            label: "Правило " + (root.index + 1) + ": удар";
+            model: ForgeState.kinds;
+            current: root.rule.kind;
+            chosen(kind) => { ForgeState.set-rule(root.index, kind, root.rule.order); }
+        }
+        if root.rule.kind > 0 || root.empty: Select {
+            label: "Правило " + (root.index + 1) + ": место";
+            model: ForgeState.orders;
+            current: root.rule.order;
+            chosen(order) => { ForgeState.set-rule(root.index, root.rule.kind, order); }
+        }
+    }
+}
+
+export component ForgePage inherits HorizontalLayout {
+    Rectangle {
+        width: 270px;
+        background: Theme.panel.darker(0.15);
+        VerticalLayout {
+            CustomRecipe { }
+            VerticalLayout {
+                padding: 8px;
+                SearchField {
+                    placeholder: "Поиск предмета";
+                    edited(query) => { ForgeState.search(query); }
+                    accepted => { ForgeState.choose-item(0); }
+                }
+            }
+            if ForgeState.items.length == 0: Caption {
+                height: Theme.control;
+                horizontal-alignment: center;
+                text: "Ничего не нашлось";
+            }
+            SideList {
+                vertical-stretch: 1;
+                names: ForgeState.items;
+                current: ForgeState.item;
+                chosen(i) => { ForgeState.choose-item(i); }
+            }
+        }
+    }
+    VerticalLayout {
+        padding: 20px;
+        spacing: 16px;
+        HorizontalLayout {
+            spacing: 16px;
+            Text {
+                text: ForgeState.title;
+                color: Theme.text;
+                font-size: Theme.title;
+            }
+            Caption {
+                horizontal-stretch: 1;
+                text: ForgeState.input;
+                overflow: elide;
+            }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Rectangle { width: 4px; background: Theme.accent; }
+            Caption { text: "Нужно"; }
+            NumberField {
+                horizontal-stretch: 0;
+                label: "Нужно";
+                maximum: 150;
+                value: ForgeState.target;
+                edited(value) => { ForgeState.set-target(value); }
+            }
+            Rectangle { width: 8px; }
+            Rectangle { width: 4px; background: Theme.ok; }
+            Caption { text: "Сейчас"; }
+            NumberField {
+                horizontal-stretch: 0;
+                label: "Сейчас";
+                maximum: 150;
+                value: ForgeState.position;
+                edited(value) => { ForgeState.set-position(value); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Btn {
+                text: "Отменить";
+                horizontal-stretch: 0;
+                enabled: ForgeState.can-undo;
+                clicked => { ForgeState.undo(); }
+            }
+            Btn {
+                text: "Заново";
+                horizontal-stretch: 0;
+                clicked => { ForgeState.reset(); }
+            }
+        }
+        Ruler {
+            target: ForgeState.target;
+            position: ForgeState.position;
+            moved(value) => { ForgeState.set-target(value); }
+        }
+        HorizontalLayout {
+            Caption {
+                horizontal-stretch: 1;
+                text: ForgeState.custom ? "Последние три удара: выбери как в рецепте на наковальне" : "Последние три удара";
+                overflow: elide;
+            }
+            Btn {
+                text: "Очистить";
+                horizontal-stretch: 0;
+                clicked => { ForgeState.clear-rules(); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            for rule[i] in ForgeState.rules: RuleSlot {
+                rule: rule;
+                index: i;
+            }
+        }
+        Text {
+            text: ForgeState.status;
+            color: ForgeState.failed ? Theme.bad : Theme.text;
+            font-size: Theme.body;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 6px;
+            height: 96px;
+            for entry[i] in ForgeState.plan: HorizontalLayout {
+                spacing: 6px;
+                // The line separates free steps from the final three.
+                if entry.final && i > 0 && !ForgeState.plan[i - 1].final: Rectangle {
+                    width: 2px;
+                    background: Theme.line;
+                }
+                PlanStep {
+                    entry: entry;
+                    next: i == 0;
+                }
+            }
+        }
+        Rectangle { vertical-stretch: 1; }
+        // Laid out like the buttons of the in-game anvil.
+        for row in [[0, 1, 4, 5], [2, 3, 6, 7]]: Rectangle {
+            height: 60px;
+            for action[column] in row: ActionButton {
+                x: column * (parent.width + 8px) / 4;
+                width: (parent.width - 24px) / 4;
+                action: action;
+                enabled: ForgeState.allowed[action];
+                suggested: ForgeState.plan.length > 0 && ForgeState.plan[0].action == action;
+            }
+        }
+    }
+}
